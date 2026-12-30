@@ -11,9 +11,14 @@ import { applyBasicSpamFeedback } from "./basic-feedback";
 import { analyzeSpam as analyzeBasic } from "./engine";
 import { getSpamIntelligenceConfig } from "./settings";
 import type { SpamAnalysisInput, SpamAnalysisResult, SpamClassification } from "./types";
+import { flagUnwantedMail } from "./unwanted-mail";
 
 /** Spam scoring and training: the enabled spam engine plugin, or core's basic checks without one. */
 export async function analyzeSpam(env: CloudflareEnv, input: SpamAnalysisInput): Promise<SpamAnalysisResult> {
+	return flagUnwantedMail(env, input, await scoreSpam(env, input));
+}
+
+async function scoreSpam(env: CloudflareEnv, input: SpamAnalysisInput): Promise<SpamAnalysisResult> {
 	const engine = await getSpamEngine(env);
 	if (engine) return engine.analyze(env, input);
 	const { brands } = await getSpamIntelligenceConfig(env);

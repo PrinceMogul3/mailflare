@@ -5,6 +5,7 @@ import type { BatchBudget } from "@/lib/deliverability/ingest";
 import type { InboundQueueMessage } from "@/lib/email/inbound";
 import type { IncomingMailServiceV1, ProviderMailInput } from "@/lib/email/incoming-service-types";
 import type { IntakeActions, IntakeInput, IntakeResult } from "@/lib/email/intake-types";
+import { trashUnwantedMail } from "@/lib/spam/unwanted-mail";
 
 /*
  * Where mail enters core. Receiving itself belongs to the Email app. With the app off, or not in the build, mail is
@@ -37,7 +38,10 @@ export async function intakeProviderMail(env: CloudflareEnv, input: ProviderMail
 
 export async function processInboundMessage(env: CloudflareEnv, payload: InboundQueueMessage, options: { reportBudget?: BatchBudget } = {}): Promise<void> {
 	const service = await incoming(env);
-	if (service) return service.process(env, payload, options);
+	if (service) {
+		await service.process(env, payload, options);
+		return trashUnwantedMail(env, payload.rawR2Key);
+	}
 	// Queued before the Email app went away: dropped once, never retried.
 	await env.BUCKET.delete(payload.rawR2Key).catch(() => undefined);
 }

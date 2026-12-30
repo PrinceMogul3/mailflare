@@ -42,9 +42,18 @@ A passed SPF, DKIM or DMARC check only proves the sending domain, and spammers p
 - **First-time senders** get half (at most 7 points instead of 14). Failures count in full.
 - A first-time sender pitching SEO or traffic services for your site gets +45 (names your domain, two or more sales phrases, not a reply, no unsubscribe header).
 
+## Cold pitches and scams
+
+On Cloudflare, Clef 2 (Workers AI) also reads mail from senders you do not know. Cold pitches and scams go to **Trash** at every strictness level, without a notification, auto-reply or webhook.
+
+- Not checked: saved contacts, people you wrote to and senders you marked **Not spam**.
+- A wanted message can be moved back from Trash. Save or answer the sender so the next one is not checked.
+- If the check fails, the score above decides alone.
+- Turning spam protection off turns this off. Installs without an `AI` binding skip it.
+
 ## Privacy
 
-Message bodies never leave your installation. Optional lookups send the sender's IP and the sender and link domains:
+Message bodies never leave your installation, except to Workers AI in your own Cloudflare account for the check above. Optional lookups send the sender's IP and the sender and link domains:
 
 | Lookup | Needs |
 | --- | --- |
